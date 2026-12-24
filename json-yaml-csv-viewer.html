@@ -18,10 +18,75 @@
 @media(max-width:380px){.brand-name{max-width:180px}.analysis-grid{grid-template-columns:1fr}.formats{gap:5px}.chip{font-size:10px;padding:4px 7px}}
 @media(hover:none){.path-actions{opacity:1}.mini{min-height:30px;padding:4px 6px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
-</style>
+
+    /* Browser Kitty header controls. Keep the touch targets on both layouts. */
+    [data-bk-actions] {
+      --bk-control-color: #666963;
+      --bk-control-hover: #20211f;
+      justify-content: flex-end;
+      align-items: center;
+      column-gap: 16px;
+    }
+    [data-bk-actions] > button[data-bk-action] {
+      box-sizing: border-box;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      flex: 0 0 44px;
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      box-shadow: none;
+      color: var(--bk-control-color);
+      font: 750 12px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: normal;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    [data-bk-actions] > [data-bk-action="help"] svg {
+      display: block;
+      width: 20px;
+      height: 20px;
+    }
+    [data-bk-actions] > button[data-bk-action]:hover {
+      color: var(--bk-control-hover);
+      background: transparent;
+      box-shadow: none;
+    }
+    [data-bk-actions] > button[data-bk-action]:active { transform: none; opacity: .65; }
+    [data-bk-actions] > button[data-bk-action]:focus:not(:focus-visible) { outline: none; }
+    [data-bk-actions] > button[data-bk-action]:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: -3px;
+    }
+    @media (max-width: 680px), (pointer: coarse) {
+      [data-bk-actions] { column-gap: 8px; }
+    }
+    @media (max-width: 440px) {
+      header .brand-name {
+        display: block;
+        font-size: 14px;
+        line-height: 1.2;
+        white-space: normal;
+        text-wrap: balance;
+        overflow-wrap: anywhere;
+      }
+      header .brand-name > :is(#brandName, .brand-title, [data-i18n="appName"]) {
+        display: inline;
+        white-space: normal;
+      }
+    }
+  </style>
 
 <script id="app-config" type="application/json">{"$schema":"./schemas/app-config.schema.json","name":"JSON / YAML / CSV Viewer","nameJa":"JSON / YAML / CSV 万能ビューア","slug":"htmlapps-json-yaml-csv-viewer","version":"1.0.7","description":"Inspect, search, profile, validate, and convert JSON, YAML, CSV, TSV, and JSON Lines entirely in the browser.","descriptionJa":"JSON / YAML / CSV / TSV / JSON Lines をブラウザー内だけで閲覧・検索・解析・品質チェック・変換できるローカルファーストツールです。","defaultLanguage":"auto","repository":{"owner":"ttomohisa","name":"htmlapps-json-yaml-csv-viewer"},"build":{"output":"dist/index.html","blockRuntimeNetwork":true,"selfExtract":{"enabled":true,"output":"dist/index.self-extract.html"}}}</script>
-<script id="build-manifest" type="application/json">{"schemaVersion":1,"builder":"htmlapps-template/1.0","generatedAtUtc":"2026-11-22T16:28:20.5577212Z","app":{"name":"JSON / YAML / CSV Viewer","slug":"htmlapps-json-yaml-csv-viewer","version":"1.0.7"},"dependencies":[]}</script>
+<script id="build-manifest" type="application/json">{"schemaVersion":1,"builder":"htmlapps-template/1.0","generatedAtUtc":"2026-12-24T22:48:54.9469031Z","app":{"name":"JSON / YAML / CSV Viewer","slug":"htmlapps-json-yaml-csv-viewer","version":"1.0.7"},"dependencies":[]}</script>
 <script id="embedded-assets" type="application/octet-stream">eyJzY2hlbWFWZXJzaW9uIjoxLCJkZXBlbmRlbmNpZXMiOnt9fQ==</script>
 <script>
 (() => {
@@ -78,7 +143,7 @@
 <!-- APP:BEGIN -->
 <header class="app-header"><div class="header-inner">
   <div class="brand"><div class="brand-mark" aria-hidden="true"><svg viewBox="2.96875 3.65625 58.0625 56.6875" xmlns="http://www.w3.org/2000/svg" width="48" height="48" preserveAspectRatio="none"><rect x="3" y="3.7" width="58" height="56.6" rx="14.5" fill="#16624f" ry="14.15"/><g fill="#fdfdfd"><path d="M8.4 9.8h12.9a2.5 2.5 0 0 1 2.5 2.5v4.4H8.4v-4.4a2.5 2.5 0 0 1 2.5-2.5zm16.4 2.5a2.5 2.5 0 0 1 2.5-2.5h10.2a2.5 2.5 0 0 1 2.5 2.5v4.4H24.8zm16.2 0a2.5 2.5 0 0 1 2.5-2.5h9.6a2.5 2.5 0 0 1 2.5 2.5v4.4H41z"/><rect x="6.4" y="18.1" width="51.2" height="31.1" rx="2.1"/></g><g fill="#16624f"><circle cx="9.8" cy="21" r="1.15"/><circle cx="13.4" cy="21" r="1.15"/><circle cx="17" cy="21" r="1.15"/><path d="M7.5 23.5h22.2v24.5H7.5zm23 0h25.9v24.5H30.5z"/></g><g fill="#16624f" font-family="Arial,sans-serif" font-size="4.7" font-weight="700" text-anchor="middle"><text x="16.1" y="15.2">JSON</text><text x="32.4" y="15.2">YAML</text><text x="48.4" y="15.2">CSV</text></g><g fill="none" stroke="#fdfdfd" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.45"><path d="m10.6 27v17.2h3.9m-3.9-17.2h15m-12 4.5h8.7m-8.7 0v4.2h3.3v4.2h3.4m-3.4-4.2h9.7m-6.3 4.2h6.9m-12.7 4.3h10"/><path d="M32.4 26h21.7M32.4 29.5h21.7M32.4 33.1h21.7M32.4 36.6h21.7M32.4 40.1h14.7M32.4 43.6h11.9M38.8 26v17.6M46.8 26v10.9" stroke-linecap="butt" stroke-width=".65"/><path d="M33.4 28h4.1m2.6 0h5m2.7 0h5.8M33.4 31.5h4.1m2.6 0h5m2.7 0h5.8M33.4 35h4.1m2.6 0h5m2.7 0h5.8M33.4 38.5h4.1m2.6 0h4.7M33.4 42h4.1m2.6 0h3.8" stroke-width="1"/></g><g fill="#fdfdfd"><circle cx="10.7" cy="27" r="1.4"/><circle cx="14.2" cy="31.5" r="1.4"/><circle cx="17.6" cy="35.7" r="1.3"/><circle cx="20.9" cy="39.9" r="1.3"/><circle cx="14.4" cy="44.2" r="1.3"/></g><circle cx="50.3" cy="44.4" r="5.45" fill="#16624f"/><g fill="none" stroke="#fdfdfd" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><circle cx="50.3" cy="44.4" r="6.2"/><path d="m54.8 48.9 3.5 3.7m-10.9-7.8a3.1 3.1 0 0 1 2.7-3.1"/></g></svg></div><div class="brand-copy"><h1 class="brand-name">JSON / YAML / CSV Viewer <span class="version">v1.0.7</span></h1><p class="brand-meta" data-i18n="brandMeta">ブラウザだけで見る・探す・調べる</p></div></div>
-  <div class="header-actions"><button class="header-btn" id="langBtn" type="button" aria-label="英語に切り替え" title="英語に切り替え">EN</button><button class="icon-btn" id="helpBtn" type="button" aria-label="使い方と注意事項" title="使い方と注意事項"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.35 2.35 0 1 1 3.45 2.08c-.82.44-1.25.88-1.25 1.92M12 17h.01" stroke-linecap="round"/></svg></button></div>
+  <div class="header-actions" data-bk-actions><button class="header-btn" id="langBtn" type="button" aria-label="英語に切り替え" title="英語に切り替え" data-bk-action="language">EN</button><button class="icon-btn" id="helpBtn" type="button" aria-label="使い方と注意事項" title="使い方と注意事項" data-bk-action="help" aria-haspopup="dialog" aria-controls="helpDialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.35 2.35 0 1 1 3.72 1.9c-.92.67-1.52 1.12-1.52 2.1"/><path d="M12 17h.01"/></svg></button></div>
 </div></header>
 <main class="main">
 <section class="intro"><div><h2 data-i18n="introTitle">データを、その場で読み解く。</h2><p data-i18n="introText">JSON / YAML / CSV をドラッグ&ドロップ。整形、検索、ツリー、表、型推定、データ品質チェックまでローカルで完結します。</p></div><div class="local-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.6 2.8 8 7 10 4.2-2 7-5.4 7-10V6z"/><path d="m9 12 2 2 4-5"/></svg><span data-i18n="localOnly">完全ローカル処理</span></div></section>
@@ -96,7 +161,7 @@
 </main>
 <footer><span id="footerName">JSON / YAML / CSV Viewer</span> · MIT License · <span data-i18n="footer">構造も中身もブラウザー内で完結</span></footer>
 <div class="status" id="toast" role="status" aria-live="polite"></div>
-<dialog id="helpDialog"><div class="dialog-head"><h2 data-i18n="helpTitle">使い方と注意事項</h2><button class="dialog-close" id="helpClose" type="button" aria-label="閉じる" data-i18n-aria-label="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="dialog-body" id="helpBody"></div></dialog>
+<dialog id="helpDialog" data-bk-panel="help"><div class="dialog-head"><h2 data-i18n="helpTitle">使い方と注意事項</h2><button class="dialog-close" id="helpClose" type="button" aria-label="閉じる" data-i18n-aria-label="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="dialog-body" id="helpBody"></div></dialog>
 <dialog id="exportDialog"><div class="dialog-head"><h2 data-i18n="exportTitle">変換 / 保存</h2><button class="icon-btn" id="exportClose" type="button" aria-label="閉じる" data-i18n-aria-label="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="dialog-body"><p data-i18n="exportText">解析済みデータを別形式で保存できます。変換もすべてブラウザ内で行います。</p><div class="toolbar" style="margin-top:14px"><button class="btn primary" id="saveJsonBtn" type="button">JSON</button><button class="btn" id="saveYamlBtn" type="button">YAML</button><button class="btn" id="saveCsvBtn" type="button">CSV</button><button class="btn" id="saveSchemaBtn" type="button" data-i18n="saveSchema">JSON Schema</button></div><p id="exportHint" style="font-size:11px"></p></div></dialog>
 <script>
 (() => {
