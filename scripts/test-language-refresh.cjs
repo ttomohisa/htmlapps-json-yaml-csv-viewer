@@ -45,7 +45,7 @@ function harness(html, language = 'ja') {
   const app = vm.createContext({ document, navigator: { language }, location: { protocol: 'file:' }, TextEncoder, TextDecoder, console, setTimeout: () => 1, clearTimeout() {} });
   const start = html.indexOf("'use strict';\nconst $=");
   assert.notEqual(start, -1, 'Locate production application code');
-  vm.runInContext(html.slice(start, html.lastIndexOf('})();')) + '\nglobalThis.appState=state;', app);
+  vm.runInContext(html.slice(start, html.lastIndexOf('})();', html.indexOf('</script>', start))) + '\nglobalThis.appState=state;', app);
   return { app, state: app.appState, document, element, nodes,
     toggle() { element('#langBtn').onclick(); },
     load(text, format = 'json') { app.loadText('test.' + format, text, format); },

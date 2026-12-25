@@ -42,6 +42,7 @@ foreach($d in $deps){
 }
 $manifest=[ordered]@{schemaVersion=1;builder='htmlapps-template/1.0';generatedAtUtc=[DateTime]::UtcNow.ToString('o');app=[ordered]@{name=[string]$app.name;slug=[string]$app.slug;version=[string]$app.version};dependencies=$manifestDeps}
 $template=[IO.File]::ReadAllText($TemplatePath,[Text.Encoding]::UTF8)
+$template = & (Join-Path $Root 'scripts/expand-app-info.ps1') -Template $template -Timestamp $manifest.generatedAtUtc
 $bundleJson=Json $bundle 50
 $faviconSource=Join-Path $Root 'assets\favicon.svg'; if(-not(Test-Path $faviconSource)){throw 'assets/favicon.svg is required.'}; $faviconDataUrl='data:image/svg+xml;base64,'+[Convert]::ToBase64String([IO.File]::ReadAllBytes($faviconSource))
 $replace=[ordered]@{'__APP_CONFIG_JSON__'=(Json $app 20);'__BUILD_MANIFEST_JSON__'=(Json $manifest 40);'__EMBEDDED_ASSET_BUNDLE_BASE64__'=[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($bundleJson));'__FAVICON_DATA_URL__'=$faviconDataUrl}

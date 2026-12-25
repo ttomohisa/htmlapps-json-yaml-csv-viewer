@@ -204,3 +204,7 @@ Run `node --test scripts/test-tree-copy.cjs` after building and refreshing the r
 CSV/TSV numeric fields that would become unsafe JavaScript integers (outside ±9,007,199,254,740,991) or overflow are retained as their original strings. This includes decimal/exponent spellings that would produce unsafe integers. The exact string survives CSV, JSON, and YAML export/reimport; the schema and column profile report it as a string. Safe numbers and ordinary scalar inference are unchanged.
 
 This is not arbitrary-precision decimal parsing: ordinary decimals and JSON/YAML numeric input still use JavaScript Number semantics. Run `node scripts/test-csv-precision.cjs` after the canonical build and root-download refresh to check all release variants, or pass `src/index.template.html` for a source-only regression check. The canonical repository check also runs the precision suite.
+
+## Version and licensing
+
+In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard.
