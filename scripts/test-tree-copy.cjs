@@ -53,7 +53,10 @@ function harness(html, language = 'en', protocol = 'https:') {
     body: { appendChild() {} }, execCommand: () => fallback()
   };
   const app = vm.createContext({ document, navigator: { language, clipboard: { writeText: text => native(text) } }, location: { protocol }, TextEncoder, TextDecoder, console: { error: e => errors.push(e) }, setTimeout: () => 1, clearTimeout() {} });
-  const code = html.slice(html.indexOf("'use strict';\nconst $="), html.lastIndexOf('})();'));
+  const start = html.indexOf("'use strict';\nconst $=");
+  const end = html.indexOf('</script>', start);
+  assert.ok(start >= 0 && end > start, 'locate the application script before the About controls');
+  const code = html.slice(start, html.lastIndexOf('})();', end));
   vm.runInContext(code + '\nglobalThis.appState=state;', app);
   return { app, state: app.appState, element, document, writes, copied, errors,
     buttons(key = 'copyJson') { return document.querySelectorAll('[data-' + key.replace(/[A-Z]/g, c => '-' + c.toLowerCase()) + ']'); },
