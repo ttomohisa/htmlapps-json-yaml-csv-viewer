@@ -1,21 +1,21 @@
 {
   "schemaVersion": 1,
-  "generatedAtUtc": "2026-12-26T01:53:40.1556754Z",
+  "generatedAtUtc": "2026-12-27T14:51:24.8568497Z",
   "source": {
     "path": "index.html",
-    "bytes": 85816,
-    "sha256": "fcfd582d15ddc1c37abf61401f5c314f144252811286a42e4a29f6ee96e55c25"
+    "bytes": 86881,
+    "sha256": "ba1d0c6abfd296b3e7669b73930795299d1f4b427741636f236ace74f7aaf247"
   },
   "compressedPayload": {
     "format": "gzip",
-    "bytes": 27607,
-    "sha256": "e3de84b62751c3794afc1ce2fbfa666f5dbacc68490f0bfa3ced651f54b9488d",
+    "bytes": 27939,
+    "sha256": "97b0dcf3a3828fac1e08035ed0400f80165527711755e87b56a3d50f4ff7624f",
     "encoding": "base64"
   },
   "output": {
     "path": "index.self-extract.html",
-    "bytes": 41520,
-    "sha256": "374602100676b2fc53f3717e10bc43d15f6298e9b2da39f46d286b1662a5d0ca"
+    "bytes": 41960,
+    "sha256": "96d4fe22b35baf7384b62e15cdfbc97b73523b7c6ddb5181c0ef214b4ecd8d26"
   },
   "runtime": {
     "decompressor": "DecompressionStream",

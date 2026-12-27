@@ -212,3 +212,7 @@ In Help, open **About this app** for the version, UTC build time, full app licen
 ## v1.0.8
 
 Opening a JSON, YAML or CSV file now uses the visible picker for keyboard input. Tab skips invisible controls. Enter or Space opens the picker once.
+
+## v1.0.9
+
+The data overview now has a name for assistive technology. Expand or collapse a branch and copy its path or JSON using separate keyboard-accessible buttons. After copying offline, keyboard focus stays on the button you used.

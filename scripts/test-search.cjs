@@ -10,7 +10,9 @@ const root = path.join(__dirname, '..');
 const source = fs.readFileSync(path.join(root, 'src/index.template.html'), 'utf8');
 const names = ['safeString', 'typeOf', 'pathJoin', 'escapeHtml', 'runSearch', 'jumpToSearch'];
 function functionsFrom(html) {
-  return names.map(name => {
+  const expand = html.match(/^ *function expandBranch\([^\n]*\{[\s\S]*?^ *\}/m);
+  assert.ok(expand, 'Expected the real branch toggle');
+  return expand[0] + '\n' + names.map(name => {
     const lines = html.split(/\r?\n/).filter(line => line.startsWith(`function ${name}(`));
     assert.equal(lines.length, 1, `Expected one ${name} function`);
     return lines[0];
@@ -54,6 +56,7 @@ function createHarness(html, data = sample, language = 'en') {
   const state = { data, search: [], view: 'formatted' };
   const app = vm.createContext({
     state, $: element,
+    document: { getElementById: id => element('#' + id) },
     $$: selector => selector === '[data-search-index]' ? buttons : treeNodes,
     t: key => key === 'searchResults' ? (language === 'ja' ? '件' : 'matches') : key,
     renderView: () => renderedViews.push(state.view),
@@ -160,9 +163,20 @@ for (const [label, html] of releases) {
     const dataBefore = JSON.stringify(sample);
     harness.search('a');
     const treeRoot = harness.element('#treeRoot');
-    const details = { tagName: 'DETAILS', open: false, parentElement: treeRoot };
+    const children = harness.element('#childGroup');
+    children.hidden = true;
+    const attrs = { 'aria-expanded': 'false', 'aria-controls': 'childGroup' };
+    const toggle = {
+      setAttribute(key, value) { attrs[key] = value; },
+      getAttribute(key) { return attrs[key]; }
+    };
+    const branch = {
+      parentElement: treeRoot,
+      classList: { contains: name => name === 'branch' },
+      querySelector(selector) { assert.equal(selector, '.tree-toggle'); return toggle; }
+    };
     const target = {
-      dataset: { path: '$.owners[0].name' }, parentElement: details,
+      dataset: { path: '$.owners[0].name' }, parentElement: branch,
       style: { background: 'original' },
       scrollIntoView(options) { this.scrolled = plain(options); }
     };
@@ -173,7 +187,8 @@ for (const [label, html] of releases) {
     assert.deepEqual(plain(harness.jumps[0]), { path: target.dataset.path, value: 'Aki' });
     assert.equal(harness.state.view, 'tree');
     assert.deepEqual(harness.renderedViews, ['tree']);
-    assert.equal(details.open, true);
+    assert.equal(attrs['aria-expanded'], 'true');
+    assert.equal(children.hidden, false);
     assert.deepEqual(target.scrolled, { behavior: 'smooth', block: 'center' });
     assert.equal(target.style.background, 'var(--accent-soft)');
     assert.equal(harness.element('#searchResults').classList.contains('active'), false);
