@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "builder": "htmlapps-template/1.0",
-  "generatedAtUtc": "2026-12-27T14:42:23.5565068Z",
+  "generatedAtUtc": "2026-12-27T14:51:23.4556342Z",
   "app": {
     "name": "JSON / YAML / CSV Viewer",
     "slug": "htmlapps-json-yaml-csv-viewer",
