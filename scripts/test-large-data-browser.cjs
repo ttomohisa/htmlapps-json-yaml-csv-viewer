@@ -9,6 +9,21 @@ for(const variant of ['index.html','index.self-extract.html']){
   await page.locator('#fileInput').setInputFiles({name,mimeType:'text/plain',buffer:Buffer.from(text)});
   await page.waitForFunction(n=>document.querySelector('#fileName').textContent===n,name);
   assert.equal(await page.locator('#metricRows').textContent(),'2');
+  if(name==='small.json'){
+   await page.locator('[data-view="tree"]').click();
+   // Exercise the local file path without accessing the operating system clipboard.
+   await page.evaluate(()=>{document.execCommand=command=>{if(command!=='copy')return false;window.lastCopy=document.activeElement.value;return true;};});
+   const toggle=page.locator('.tree-toggle').first();
+   await toggle.focus();
+   await page.keyboard.press('Tab');
+   await page.keyboard.press('Enter');
+   assert.equal(await page.evaluate(()=>window.lastCopy),'$');
+   assert.equal(await page.evaluate(()=>document.activeElement.hasAttribute('data-copy-path')),true);
+   await page.keyboard.press('Tab');
+   await page.keyboard.press('Space');
+   assert.deepEqual(JSON.parse(await page.evaluate(()=>window.lastCopy)),JSON.parse(text));
+   assert.equal(await page.evaluate(()=>document.activeElement.hasAttribute('data-copy-json')),true);
+  }
   await page.locator('[data-view="analysis"]').click();
   assert.equal(await page.locator('.profile-table tbody td').nth(4).textContent(),'1 – 2');
  }
