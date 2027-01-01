@@ -8,7 +8,7 @@ const test = require('node:test');
 // Exercise the production functions with a small DOM facade, without a browser.
 const root = path.join(__dirname, '..');
 const source = fs.readFileSync(path.join(root, 'src/index.template.html'), 'utf8');
-const names = ['safeString', 'typeOf', 'pathJoin', 'escapeHtml', 'runSearch', 'jumpToSearch'];
+const names = ['safeString', 'typeOf', 'pathJoin', 'escapeHtml', 'renderSearchCount', 'runSearch', 'jumpToSearch'];
 function functionsFrom(html) {
   const expand = html.match(/^ *function expandBranch\([^\n]*\{[\s\S]*?^ *\}/m);
   assert.ok(expand, 'Expected the real branch toggle');
@@ -58,7 +58,7 @@ function createHarness(html, data = sample, language = 'en') {
     state, $: element,
     document: { getElementById: id => element('#' + id) },
     $$: selector => selector === '[data-search-index]' ? buttons : treeNodes,
-    t: key => key === 'searchResults' ? (language === 'ja' ? '件' : 'matches') : key,
+    t: key => ['singleMatch', 'searchResults'].includes(key) ? (language === 'ja' ? '件' : key === 'singleMatch' ? 'match' : 'matches') : key,
     renderView: () => renderedViews.push(state.view),
     setTimeout: callback => timers.push(callback)
   });
@@ -94,7 +94,7 @@ for (const [label, html] of releases) {
       assert.equal(results.length, count);
       assert.equal(new Set(results.map(item => item.path)).size, count);
       assert.equal(harness.buttons.length, count);
-      assert.equal(harness.element('#searchCount').textContent, `${count} matches`);
+      assert.equal(harness.element('#searchCount').textContent, `${count} ${count === 1 ? 'match' : 'matches'}`);
     });
   }
 

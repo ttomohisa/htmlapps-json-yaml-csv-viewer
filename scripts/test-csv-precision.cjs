@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const vm = require('node:vm');
+const { harness } = require('./viewer-harness.cjs');
 const { gunzipSync } = require('node:zlib');
 
 const root = path.resolve(__dirname, '..');
@@ -29,20 +29,7 @@ for (const artifact of artifacts) {
   let html = fs.readFileSync(path.resolve(root, artifact), 'utf8');
   const payload = html.match(/id="self-extract-payload"[^>]*>([A-Za-z0-9+/=\r\n]+)<\/script>/);
   if (payload) html = gunzipSync(Buffer.from(payload[1], 'base64')).toString('utf8');
-  const names = ['parseCSV', 'coerceScalar', 'stripYamlComment', 'splitTopLevel', 'parseFlow', 'findYamlColon', 'unquote', 'parseYamlScalar', 'yamlScalar', 'toYAML', 'toTable', 'csvEscape', 'toCSV', 'safeString', 'typeOf', 'inferSchema', 'mergeSchemas', 'profileColumns'];
-  const functions = names.map(name => {
-    const line = html.split(/\r?\n/).find(line => line.startsWith(`function ${name}(`));
-    assert.ok(line, `Find production ${name}`);
-    return line;
-  });
-  // The CSV-only helper is absent in the regression baseline; parseCSV itself
-  // must fail on lost digits, rather than the harness requiring the new helper.
-  const csvHelper = html.split(/\r?\n/).find(line => line.startsWith('function coerceCsvScalar('));
-  if (csvHelper) functions.push(csvHelper);
-  functions.push(html.slice(html.indexOf('function parseYAML('), html.indexOf('function parseCurrent(')));
-  const app = vm.createContext({});
-  vm.runInContext(functions.join('\n'), app);
-
+  const { app } = harness(html);
   for (const [format, delimiter] of [['CSV', ','], ['TSV', '\t']]) {
     test(`${artifact}: ${format} preserves unsafe integer and overflow lexemes`, () => {
       const text = ['id' + delimiter + 'value', ...unsafe.map((value, i) => `${i}${delimiter}${value}`)].join('\n');

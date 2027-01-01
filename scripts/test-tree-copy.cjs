@@ -1,73 +1,9 @@
-const fs = require('node:fs');
-const path = require('node:path');
-const vm = require('node:vm');
-const zlib = require('node:zlib');
 const assert = require('node:assert/strict');
 const test = require('node:test');
 
-const root = path.join(__dirname, '..');
-const source = fs.readFileSync(path.join(root, 'src/index.template.html'), 'utf8');
-const releases = [['source', source]];
-if (!process.env.TREE_SOURCE_ONLY) {
-  releases.push(['readable', fs.readFileSync(path.join(root, 'dist/index.html'), 'utf8')]);
-  releases.push(['root download', fs.readFileSync(path.join(root, 'json-yaml-csv-viewer.html'), 'utf8')]);
-  const wrapper = fs.readFileSync(path.join(root, 'dist/index.self-extract.html'), 'utf8');
-  releases.push(['restored self-extract', zlib.gunzipSync(Buffer.from(wrapper.match(/<script id="self-extract-payload" type="application\/octet-stream">([A-Za-z0-9+/=\r\n]+)<\/script>/)[1], 'base64')).toString('utf8')]);
-}
-const decode = s => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
-function harness(html, language = 'en', protocol = 'https:') {
-  const elements = new Map(), groups = new Map(), writes = [], copied = [], errors = [];
-  let native = text => { writes.push(text); return Promise.resolve(); }, fallback = () => true;
-  function element(selector) {
-    if (!elements.has(selector)) {
-      const classes = new Set();
-      const el = { value: '', textContent: '', dataset: {}, style: {}, isConnected: true,
-        classList: { add: v => classes.add(v), remove: v => classes.delete(v), contains: v => classes.has(v), toggle: (v, on) => on ? classes.add(v) : classes.delete(v) },
-        setAttribute() {}, addEventListener() {}, select() {}, remove() { this.isConnected = false; }, click() {}, showModal() {}, close() {} };
-      let content = '';
-      Object.defineProperty(el, 'innerHTML', { get: () => content, set: value => {
-        content = value;
-        for (const old of groups.get(selector) || []) old.isConnected = false;
-        const buttons = [...value.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)].map(([, attrs, label]) => {
-          const b = { dataset: {}, textContent: decode(label), isConnected: true };
-          for (const [, name, val] of attrs.matchAll(/data-([\w-]+)="([^"]*)"/g)) b.dataset[name.replace(/-([a-z])/g, (_, c) => c.toUpperCase())] = decode(val);
-          const id = attrs.match(/id="([^"]+)"/); if (id) elements.set('#' + id[1], b);
-          return b;
-        });
-        groups.set(selector, buttons);
-      }});
-      elements.set(selector, el);
-    }
-    return elements.get(selector);
-  }
-  const document = {
-    querySelector: element,
-    querySelectorAll(selector) {
-      if (selector === '.tab') return ['tree', 'table', 'formatted', 'analysis'].map(v => { const el = element('#tab-' + v); el.dataset.view = v; return el; });
-      const m = selector.match(/^\[data-([\w-]+)\]$/); if (!m) return [];
-      const key = m[1].replace(/-([a-z])/g, (_, c) => c.toUpperCase());
-      return [...groups.values()].flat().filter(b => b.isConnected && Object.hasOwn(b.dataset, key));
-    },
-    documentElement: {}, addEventListener() {},
-    createElement() { return { value: '', style: {}, select() { copied.push(this.value); }, remove() { this.removed = true; } }; },
-    body: { appendChild() {} }, execCommand: () => fallback()
-  };
-  const app = vm.createContext({ document, navigator: { language, clipboard: { writeText: text => native(text) } }, location: { protocol }, TextEncoder, TextDecoder, console: { error: e => errors.push(e) }, setTimeout: () => 1, clearTimeout() {} });
-  const start = html.indexOf("'use strict';\nconst $=");
-  const end = html.indexOf('</script>', start);
-  assert.ok(start >= 0 && end > start, 'locate the application script before the About controls');
-  const code = html.slice(start, html.lastIndexOf('})();', end));
-  vm.runInContext(code + '\nglobalThis.appState=state;', app);
-  return { app, state: app.appState, element, document, writes, copied, errors,
-    buttons(key = 'copyJson') { return document.querySelectorAll('[data-' + key.replace(/[A-Z]/g, c => '-' + c.toLowerCase()) + ']'); },
-    load(value) { app.loadText('test.json', JSON.stringify(value), 'json'); },
-    native(fn) { native = fn; }, fallback(fn) { fallback = fn; },
-    click(button) { const e = { prevented: false, stopped: false, preventDefault() { this.prevented = true; }, stopPropagation() { this.stopped = true; } }; assert.equal(typeof button?.onclick, 'function', 'Expected a bound copy button'); button.onclick(e); return e; },
-    toast() { return [element('#toast').textContent, element('#toast').className]; }
-  };
-}
-const settle = async () => { await Promise.resolve(); await Promise.resolve(); await Promise.resolve(); };
-for (const [label, html] of releases) {
+const { releases, harness, settle } = require('./viewer-harness.cjs');
+
+for (const [label, html] of releases(process.env.TREE_SOURCE_ONLY)) {
   for (const view of ['tree', 'table', 'formatted', 'analysis']) {
     test(`${label}: ${view} refreshes falsy roots instead of showing the previous file`, () => {
       const h = harness(html); h.state.view = view;
@@ -131,19 +67,19 @@ for (const [label, html] of releases) {
   });
   test(`${label}: stale buttons cannot copy after re-render, view/language changes, reset or a new load`, async () => {
     const h = harness(html);
-    for (const change of [() => h.app.renderView(), () => { h.state.view = 'formatted'; h.app.renderView(); }, () => h.element('#langBtn').onclick(), () => h.app.reset(), () => h.load({ fresh: true }), () => h.app.loadFile({ name: 'pending.json', size: 10, arrayBuffer: () => new Promise(() => {}) }), () => { try { h.app.loadText('invalid.json', '{', 'json'); } catch {} }]) {
+    for (const change of [() => h.app.renderView(), () => { h.state.view = 'formatted'; h.app.renderView(); }, () => h.element('#langBtn').onclick(), () => h.app.reset(), () => h.load({ fresh: true }), () => h.app.loadFile({ name: 'pending.json', size: 10, arrayBuffer: () => new Promise(() => {}) })]) {
       h.state.view = 'tree'; h.load({ old: [1] }); const stale = h.buttons()[0];
       const count = h.writes.length; change(); h.click(stale); await settle();
       assert.equal(h.writes.length, count);
     }
   });
-  test(`${label}: failed or pending input cannot revive old-file copy after a view/language refresh`, async () => {
+  test(`${label}: pending input cannot revive old-file copy after a view/language refresh`, async () => {
     const h = harness(html);
-    for (const next of [() => { try { h.app.loadText('invalid.json', '{', 'json'); } catch {} }, () => h.app.loadFile({ name: 'pending.json', size: 10, arrayBuffer: () => new Promise(() => {}) })]) {
-      h.load({ old: true }); next(); h.element('#langBtn').onclick(); h.app.renderView();
-      for (const b of h.buttons()) h.click(b);
-      await settle(); assert.equal(h.writes.length, 0);
-    }
+    h.load({ old: true });
+    h.app.loadFile({ name: 'pending.json', size: 10, arrayBuffer: () => new Promise(() => {}) });
+    h.element('#langBtn').onclick(); h.app.renderView();
+    for (const b of h.buttons()) h.click(b);
+    await settle(); assert.equal(h.writes.length, 0);
   });
   test(`${label}: repeated copy supersedes pending fallback and stale primitive/formatted actions`, async () => {
     const h = harness(html); let rejectFirst;

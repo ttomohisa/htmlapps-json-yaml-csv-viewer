@@ -20,7 +20,7 @@ function harness(html, language = 'ja') {
         setAttribute(key, value) { attrs[key] = String(value); },
         getAttribute(key) { return attrs[key] ?? null; },
         classList: { add: name => classes.add(name), remove: name => classes.delete(name), contains: name => classes.has(name), toggle: (name, enabled) => enabled ? classes.add(name) : classes.delete(name) },
-        addEventListener() {}, click() {}, showModal() {}, close() {}
+        addEventListener() {}, click() {}, focus() { document.activeElement = this; }, showModal() {}, close() {}
       });
     }
     return nodes.get(selector);
@@ -94,6 +94,43 @@ for (const artifact of artifacts) {
       }
     });
   }
+
+  test(artifact + ': tree counts, profile headings, buttons and view state follow the language', () => {
+    const h = harness(html);
+    h.load('[{"name":"Aki","value":1},{"name":"Mina","value":2}]');
+    h.element('#searchInput').value = 'Aki'; h.app.runSearch();
+    const search = h.state.search;
+    const tabs = h.document.querySelectorAll('.tab');
+    for (const view of ['tree', 'analysis', 'formatted', 'table']) {
+      tabs.find(b => b.dataset.view === view).onclick();
+      for (let i = 0; i < 3; i++) {
+        const ja = h.document.documentElement.lang === 'ja';
+        const panel = h.element('#mainPanel').innerHTML;
+        assert.equal(h.element('#encodingSelect').getAttribute('aria-label'), ja ? '文字コード' : 'Encoding');
+        assert.equal(h.state.search, search);
+        assert.equal(h.element('#searchCount').textContent, ja ? '1 件' : '1 match');
+        for (const button of tabs) {
+          assert.equal(button.getAttribute('aria-pressed'), String(button.dataset.view === view));
+        }
+        if (view === 'tree') {
+          assert.match(panel, ja ? /要素 2 件/ : /2 items/);
+          assert.match(panel, ja ? /キー 2 件/ : /2 keys/);
+          assert.match(panel, ja ? />パス<\/button>/ : />path<\/button>/);
+        } else if (view === 'analysis') {
+          const headings = [...panel.matchAll(/<th>([^<]+)<\/th>/g)].map(m => m[1]);
+          assert.deepEqual(headings, ja
+            ? ['列名', '型', '欠損数', 'ユニーク数', '最小 / 最大', '文字列長']
+            : ['Name', 'Type', 'Missing', 'Unique', 'Min / Max', 'Length']);
+          assert.match(panel, ja ? /オブジェクト 2 件 · 配列 1 件/ : /2 objects · 1 array</);
+          assert.match(panel, ja ? /入れ子の深さ/ : /max nesting/);
+        } else if (view === 'table') {
+          assert.ok(panel.includes('aria-label="' + (ja ? '前のページ' : 'Previous page') + '"'));
+          assert.ok(panel.includes('aria-label="' + (ja ? '次のページ' : 'Next page') + '"'));
+        }
+        h.toggle();
+      }
+    }
+  });
 
   test(`${artifact}: toggles preserve table page, search, parsed references and numeric lexemes`, () => {
     const h = harness(html);
