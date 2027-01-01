@@ -70,6 +70,10 @@ Python, Node.js, and a local web server are not required. The builder uses Windo
 5. Review the Analyze view for column profiles, basic quality findings, and inferred JSON Schema.
 6. Use the download action to export the parsed data as JSON, YAML, CSV, or JSON Schema.
 
+**Another file** replaces the current file only after the new one opens successfully. If a file or encoding change fails, the current data, copy actions and download name stay together. Use **Close** to return to the file picker, including on phones.
+
+Switching languages updates the analysis, tree and controls while keeping your table page and search results. Screen readers announce the selected view and the names of the page buttons.
+
 ### Copy a subtree
 
 In Tree view, choose **Copy JSON** beside an object or array, including the root and empty containers. The clipboard receives that parsed subtree as indented JSON. This is parsed data, not the original file text: source formatting and numeric spelling are not preserved. Copying is refused with an explanation if JSON serialization would change values such as non-finite numbers or negative zero. Primitive value and path copy remain available.
@@ -83,7 +87,13 @@ In Tree view, choose **Copy JSON** beside an object or array, including the root
 | CSV / TSV | `.csv`, `.tsv` | Separator detection and table view |
 | JSON Lines / NDJSON | `.jsonl`, `.ndjson` | One JSON value per non-empty line |
 
-The current maximum input size is **50 MB per file**.
+The maximum input size is **50 MB per file**. For `.txt` files and files without an extension, the app checks the contents. Repeated YAML mappings can include commas in their values. Use a supported extension to resolve ambiguous text. JSONL error line numbers count blank lines.
+
+### YAML values and safe exports
+
+A YAML document can contain a single value such as `42`, `false`, `null` or `hello`. Literal blocks (`|`) keep line breaks. Folded blocks (`>`) join ordinary lines within a paragraph. Both preserve `#`, extra indentation and paragraph boundaries. Formatted and saved YAML may use quoted strings with escaped newlines to represent the same text.
+
+YAML numbers that overflow, such as `1e309`, keep their original spelling as strings. If a document contains a non-finite number or negative zero, the app shows the original text in Formatted and explains why it blocks data export and copying affected subtrees as JSON. You can still copy individual values and unaffected subtrees or save the inferred schema.
 
 ### Text encoding
 
@@ -179,7 +189,7 @@ See [SECURITY.md](SECURITY.md) and [VERIFY_OFFLINE.md](VERIFY_OFFLINE.md) for th
 
 ## Dependencies
 
-Version 1.0.6 has **no runtime third-party JavaScript, CSS, font, WASM, or other package dependency**. Parsing and UI behavior are implemented with browser-native APIs and project code.
+Version 1.0.10 has **no runtime third-party JavaScript, CSS, font, WASM, or other package dependency**. Parsing and UI behavior are implemented with browser-native APIs and project code.
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for dependency policy and notices.
 
@@ -203,7 +213,7 @@ Run `node --test scripts/test-tree-copy.cjs` after building and refreshing the r
 
 CSV/TSV numeric fields that would become unsafe JavaScript integers (outside ±9,007,199,254,740,991) or overflow are retained as their original strings. This includes decimal/exponent spellings that would produce unsafe integers. The exact string survives CSV, JSON, and YAML export/reimport; the schema and column profile report it as a string. Safe numbers and ordinary scalar inference are unchanged.
 
-This is not arbitrary-precision decimal parsing: ordinary decimals and JSON/YAML numeric input still use JavaScript Number semantics. Run `node scripts/test-csv-precision.cjs` after the canonical build and root-download refresh to check all release variants, or pass `src/index.template.html` for a source-only regression check. The canonical repository check also runs the precision suite.
+This is not arbitrary-precision decimal parsing: ordinary decimals, JSON numbers and finite YAML numbers still use JavaScript Number semantics. Run `node scripts/test-csv-precision.cjs` after the canonical build and root-download refresh to check all release variants, or pass `src/index.template.html` for a source-only regression check. The canonical repository check also runs the precision suite.
 
 ## Version and licensing
 

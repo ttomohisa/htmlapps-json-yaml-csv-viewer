@@ -9,9 +9,24 @@ const PHONE_WIDTH = 640;
 const HELP = "#helpBtn", LANGUAGE = "#langBtn", CLOSE = "#helpClose";
 const artifacts = path.resolve('test-results/mobile-layout');
 
-async function exerciseActions(page, width, label) {
-  await page.locator('#fileInput').setInputFiles({name:'mobile-layout.json', mimeType:'application/json', buffer:Buffer.from('[{"name":"Synthetic fixture","count":1}]')});
+async function exerciseActions(page, language, label) {
+  await page.locator('#fileInput').setInputFiles({name:'mobile-layout-with-a-long-name-for-narrow-screens.json', mimeType:'application/json', buffer:Buffer.from('[{"name":"Synthetic fixture","count":1}]')});
+  await page.locator('#workspace').waitFor();
+  const ja = language === 'ja';
+  assert.ok(await page.getByRole('button', {name:ja ? '閉じる' : 'Close', exact:true}).isVisible(), label + ': close file');
+  assert.ok(await page.getByRole('button', {name:ja ? '別ファイル' : 'Another file', exact:true}).isVisible(), label + ': replace file');
+  assert.ok(await page.locator('.filebar').evaluate(bar => {
+    const box = bar.getBoundingClientRect();
+    return bar.scrollWidth <= bar.clientWidth && [...bar.querySelectorAll('button')].every(button => {
+      const rect = button.getBoundingClientRect();
+      return rect.width > 0 && rect.left >= box.left && rect.right <= box.right;
+    });
+  }), label + ': file controls fit');
+  assert.equal(await page.locator('#encodingSelect').getAttribute('aria-label'), ja ? '文字コード' : 'Encoding');
   await page.locator('[data-view="table"]').click();
+  assert.equal(await page.locator('.tab[aria-pressed="true"]').getAttribute('data-view'), 'table');
+  assert.equal(await page.locator('#prevPage').getAttribute('aria-label'), ja ? '前のページ' : 'Previous page');
+  assert.equal(await page.locator('#nextPage').getAttribute('aria-label'), ja ? '次のページ' : 'Next page');
   assert.equal(await page.locator('.table-footer').isVisible(), true, label + ': data pagination is not the informational footer');
 }
 
@@ -21,7 +36,7 @@ async function main() {
   try {
     const cases = [];
     for (const language of ['ja', 'en']) {
-      for (const [width, height] of [[1360,900], [PHONE_WIDTH + 1,568], [PHONE_WIDTH,568], [320,568], [393,252]]) cases.push({file:'dist/index.html', language, width, height});
+      for (const [width, height] of [[1360,900], [PHONE_WIDTH + 1,568], [PHONE_WIDTH,568], [320,568], [390,844], [393,252]]) cases.push({file:'dist/index.html', language, width, height});
     }
     // Also load the compressed and root download variants, without duplicating the full matrix.
     cases.push({file:'dist/index.self-extract.html', language:'en', width:360, height:640});
@@ -40,7 +55,7 @@ async function main() {
         if (await page.locator('html').getAttribute('lang') !== language) await page.locator(LANGUAGE).click();
         assert.equal((await page.locator('[data-i18n="localOnly"]').textContent()).trim(), language === 'en' ? 'Fully local processing' : '完全ローカル処理', label + ': privacy wording');
         assert.equal(await page.locator('body > footer').isVisible(), page.viewportSize().width > 820, label + ': informational footer breakpoint');
-        await exerciseActions(page, width, label);
+        await exerciseActions(page, language, label);
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), label + ': page width');
         // Responsive changes must not leave the informational footer in a stale state.
         await page.setViewportSize({width:PHONE_WIDTH + 1, height});
@@ -69,6 +84,10 @@ async function main() {
         await page.locator(HELP).click();
         await page.locator('#helpDialog').locator(CLOSE).first().click();
         assert.equal(await page.locator('#helpDialog').isVisible(), false, label + ': Help reopens and closes');
+        await page.locator('#resetBtn').click();
+        assert.equal(await page.locator('#workspace').isVisible(), false, label + ': workspace closed');
+        assert.ok(await page.locator('#emptyState').isVisible(), label + ': back to file selection');
+        assert.equal(await page.evaluate(() => document.activeElement.id), 'chooseBtn', label + ': focus returns to picker');
         assert.deepEqual(errors, [], label + ': console errors');
         assert.deepEqual(requests, [], label + ': no external runtime requests');
         console.log('PASS ' + label);

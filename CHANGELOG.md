@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.10 - 2027-01-01
+
+- Preserve YAML block text, paragraph breaks and indentation. Open scalar documents and recognize repeated YAML mappings with commas in plain text files.
+- Keep the last successfully opened file, its copy actions and its export name when a replacement or encoding change fails. Count blank lines in JSONL error locations.
+- Retain overflowing YAML numbers as strings. Prevent copying or saving data that would silently change a non-finite number or negative zero.
+- Localize tree counts, analysis, encoding and pagination controls. Expose the selected view to assistive technology and keep Close and Another file available on phones.
+
 ## 1.0.9 - 2026-12-27
 
 - The data overview now has a name for assistive technology. Expand or collapse a branch and copy its path or JSON using separate keyboard-accessible buttons. After copying offline, keyboard focus stays on the button you used.
@@ -7,12 +14,8 @@
 ## 1.0.8 - 2026-12-26
 
 - Opening a JSON, YAML or CSV file now uses the visible picker for keyboard input. Tab skips invisible controls. Enter or Space opens the picker once.
-
-## Unreleased
-
 - Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
 - Add a version-only copy action with a manual fallback when clipboard access is denied.
-
 - Hide the informational footer at phone widths while preserving action controls and the wider-screen footer.
 
 ## 1.0.7 - 2026-10-10

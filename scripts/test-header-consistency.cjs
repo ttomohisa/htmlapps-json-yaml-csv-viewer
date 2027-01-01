@@ -7,6 +7,15 @@ const { gunzipSync } = require('node:zlib');
 const root = path.resolve(__dirname, '..');
 const config = JSON.parse(fs.readFileSync(path.join(root, 'app.config.json'), 'utf8'));
 const general = config.slug.endsWith('json-yaml-csv-viewer');
+test('Published documentation matches the configured application version', () => {
+  for (const file of ['APP_SPEC.md', 'README.md', 'README.ja.md', 'THIRD_PARTY_NOTICES.md', 'docs/DEPENDENCIES.md']) {
+    const doc = fs.readFileSync(path.join(root, file), 'utf8');
+    assert.ok(doc.includes(config.version), file + ' should reference v' + config.version);
+  }
+  const changelog = fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8');
+  assert.equal(changelog.match(/^## v?(\d+\.\d+\.\d+)/m)?.[1], config.version);
+});
+
 const artifactPaths = process.argv.slice(2);
 for (const artifact of artifactPaths.length ? artifactPaths : [path.join(root, 'src/index.template.html')]) {
   let html = fs.readFileSync(artifact, 'utf8');

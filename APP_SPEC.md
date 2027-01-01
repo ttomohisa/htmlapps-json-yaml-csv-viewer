@@ -3,7 +3,7 @@
 ## 1. Product identity
 
 - **Name:** JSON / YAML / CSV Viewer
-- **Version:** 1.0.7
+- **Version:** 1.0.10
 - **Purpose:** Inspect, search, profile, validate, and convert common structured-data files without uploading them.
 - **Release artifacts:** `dist/index.html` and `dist/index.self-extract.html`
 
@@ -16,6 +16,10 @@
 - Maximum file size: 50 MB
 - Decoding: UTF-8, Shift_JIS, UTF-16LE; automatic UTF-8/Shift_JIS choice
 
+Recognized filename extensions take precedence. For `.txt` and extensionless files, check JSON and JSON Lines first. Prefer repeated YAML mapping keys over delimiters in their values. JSON Lines skips blank records but counts every physical line in error locations.
+
+YAML supports scalar roots, including false, null, empty strings and negative numbers. Literal (`|`) and folded (`>`) blocks preserve hashes, extra indentation, and paragraph breaks. Literal blocks keep line breaks. Folded blocks join adjacent ordinary lines. Preserve the final line break when present by default, strip it with `-`, or retain all trailing breaks with `+`.
+
 ## 3. Core flow
 
 1. Drop or select a local file.
@@ -25,6 +29,8 @@
 5. Search keys, values, and paths.
 6. Review inferred types and basic data-quality findings.
 7. Export parsed data as JSON, YAML, CSV, or inferred JSON Schema.
+
+Commit the filename, bytes, encoding, parsed data and analysis together after successful parsing. A failed, empty, unreadable or oversized replacement keeps the last successful file, search, page, copy actions and export name. Failed encoding changes also restore the selector. A later selection or Close supersedes any unfinished read.
 
 ## 4. Differentiating capabilities
 
@@ -51,7 +57,9 @@
 - Visible keyboard focus, accessible labels, native dialogs, and `aria-live` status.
 - Respect `prefers-reduced-motion`.
 - Japanese and English in the same HTML.
-- Switching languages immediately refreshes existing data-quality findings and view/dialog accessible names without reparsing or changing loaded data, table pages, or search state.
+- Switching languages refreshes analysis, tree counts and actions, search counts, quality findings and accessible names without reparsing or changing loaded data, table pages or search state.
+- Exactly one view button has `aria-pressed="true"`. The encoding selector and previous/next page buttons have localized accessible names.
+- At 320, 390 and 640 CSS pixels the file bar keeps both Close and Another file in bounds. Close returns keyboard focus to the visible file picker.
 - The header uses EN in Japanese and JA in English, with localized target-language names and Help labels. The version follows vMAJOR.MINOR.PATCH.
 - The local-processing badge reads 完全ローカル処理 / Fully local processing. Existing responsive visibility is unchanged.
 
@@ -78,18 +86,18 @@
 ## Tree copy acceptance
 - Every rendered object/array summary, including the root and empty containers, offers localized Copy JSON.
 - Copy uses the exact selected parsed subtree, formatted on demand; source bytes/formatting are not promised.
-- JSON serialization that would change non-finite numbers or negative zero is refused with a localized explanation.
+- Keep overflowing YAML numbers as their original strings. If parsed numbers include non-finite values or negative zero, show the source in Formatted and block lossy data copying and JSON, YAML or CSV export with a localized explanation. Safe subtrees, individual values and the inferred schema remain available.
 - Tree buttons use per-render value references, never evaluated paths or serialized subtree attributes.
 - File/parse changes, reset, language/view re-renders and later copy attempts invalidate stale clipboard feedback/fallbacks.
 - Valid scalar roots (`0`, `false`, and the empty string) refresh all four views; `null` remains valid.
-- Primitive value/path copy, search navigation, parser semantics and existing large-data behavior remain unchanged.
+- Preserve primitive value/path copy, search navigation and existing large-data behavior.
 
 ## CSV / TSV numeric precision acceptance
 
 - Numeric fields whose inferred JavaScript Number is an unsafe integer or non-finite are retained as their original string lexemes, including decimal/exponent spellings.
 - Safe numbers, booleans, nulls, empty fields, header handling, and the existing CSV/TSV parser remain compatible.
 - Protected values stay strings in schema/profile output and survive CSV, JSON, and YAML export/reimport; numeric-looking strings are quoted in YAML output.
-- This is not arbitrary-precision decimal parsing. Ordinary decimals and JSON/YAML numeric input retain their existing Number semantics.
+- This is not arbitrary-precision decimal parsing. Ordinary decimals, JSON numbers and finite YAML numbers retain their existing Number semantics.
 
 ## Dialog layout acceptance
 

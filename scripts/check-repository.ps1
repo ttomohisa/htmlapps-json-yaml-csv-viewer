@@ -13,6 +13,10 @@ Write-Host "[OK] Header consistency checks passed." -ForegroundColor Green
 if ($LASTEXITCODE -ne 0) { throw "CSV precision regression checks failed." }
 Write-Host "[OK] CSV precision checks passed." -ForegroundColor Green
 
+# Exercise real input, replacement, copy and download paths across all variants.
+& node (Join-Path $Root "scripts/test-viewer-input.cjs")
+if ($LASTEXITCODE -ne 0) { throw "Input and export regression checks failed." }
+
 # Existing data-quality findings and accessible labels follow language changes.
 & node (Join-Path $Root "scripts/test-language-refresh.cjs")
 if ($LASTEXITCODE -ne 0) { throw "Language refresh regression checks failed." }
